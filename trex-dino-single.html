@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>小鸭子快跑</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: #e9ecef;
+    font-family: "Courier New", Courier, monospace;
+    color: #333;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  h1 { font-size: 22px; letter-spacing: 3px; margin: 0 0 14px; color: #3b3b3b; }
+  .game-wrapper { width: min(95vw, 900px); }
+  canvas {
+    width: 100%; height: auto; display: block;
+    background: #f7f7f7; border: 2px solid #535353;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, .15);
+    image-rendering: pixelated; touch-action: none;
+  }
+  .hint { margin-top: 14px; font-size: 13px; color: #666; text-align: center; line-height: 2; }
+  kbd {
+    background: #fff; border: 1px solid #bbb; border-bottom-width: 2px;
+    border-radius: 4px; padding: 1px 6px; font-family: inherit; font-size: 12px;
+  }
+  .tilt-btn {
+    margin-top: 10px; background: #535353; color: #fff; border: none;
+    border-radius: 6px; padding: 7px 16px; font-family: inherit; font-size: 13px; cursor: pointer;
+  }
+  .tilt-btn:active { transform: translateY(1px); }
+  .tilt-btn.on { background: #567d46; }
+  .data-note {
+    margin-top: 10px; font-size: 11px; color: #888; text-align: center;
+    max-width: 900px; line-height: 1.7;
+  }
+</style>
+</head>
+<body>
+  <h1>小鸭子快跑 · 官方数据版</h1>
+  <div class="game-wrapper">
+    <canvas id="game" width="900" height="240"></canvas>
+  </div>
+  <div class="hint">
+    <div>跳跃：<kbd>空格</kbd> <kbd>W</kbd> <kbd>A</kbd> <kbd>D</kbd> <kbd>↑</kbd> <kbd>←</kbd> <kbd>→</kbd> / 点击 / 手指上拖 / 手柄 A 或十字键</div>
+    <div>下蹲：<kbd>S</kbd> <kbd>↓</kbd> / 手指下拖 / 手柄 B 或十字键下 / 手机前倾后仰　　重开：<kbd>Enter</kbd> / 点击</div>
+    <button id="tiltBtn" class="tilt-btn">启用体感（手机倾斜控制）</button>
+  </div>
+  <div class="data-note" id="dataNote"></div>
+
+  <!-- 官方游戏数据（从 chrome://dino 源码提取，内嵌于本文件，无任何外部依赖） -->
+  <script>window.DINO_DATA = {"meta":{"game":"Chrome Dino (T-Rex Runner)","source":"https://web.wetab.link/games/dino/index.html (Chromium chrome://dino 离线页镜像)","files":["index.html (内嵌精灵图与音效)","d3.js (游戏主逻辑)","d4.js (精灵/障碍定义)","d1.js","d2.js"],"license":"BSD-3-Clause, The Chromium Authors","extractedAt":"2026-12-03"},"canvas":{"FPS":60,"WIDTH":600,"HEIGHT":150,"canvasInPage":{"width":470,"height":150}},"runnerConfig":{"AUDIOCUE_PROXIMITY_THRESHOLD":190,"AUDIOCUE_PROXIMITY_THRESHOLD_MOBILE_A11Y":250,"BG_CLOUD_SPEED":0.2,"BOTTOM_PAD":10,"CANVAS_IN_VIEW_OFFSET":-10,"CLEAR_TIME":3000,"CLOUD_FREQUENCY":0.5,"FADE_DURATION":1,"FLASH_DURATION":1000,"GAMEOVER_CLEAR_TIME":1200,"INITIAL_JUMP_VELOCITY":12,"INVERT_FADE_DURATION":12000,"MAX_BLINK_COUNT":3,"MAX_CLOUDS":6,"MAX_OBSTACLE_LENGTH":3,"MAX_OBSTACLE_DUPLICATION":2,"RESOURCE_TEMPLATE_ID":"audio-resources","SPEED":6,"SPEED_DROP_COEFFICIENT":3,"ARCADE_MODE_INITIAL_TOP_POSITION":35,"ARCADE_MODE_TOP_POSITION_PERCENT":0.1},"normalConfig":{"ACCELERATION":0.001,"AUDIOCUE_PROXIMITY_THRESHOLD":190,"AUDIOCUE_PROXIMITY_THRESHOLD_MOBILE_A11Y":250,"GAP_COEFFICIENT":0.6,"INVERT_DISTANCE":700,"MAX_SPEED":13,"MOBILE_SPEED_COEFFICIENT":1.2,"SPEED":6},"slowConfig":{"ACCELERATION":0.0005,"AUDIOCUE_PROXIMITY_THRESHOLD":170,"AUDIOCUE_PROXIMITY_THRESHOLD_MOBILE_A11Y":220,"GAP_COEFFICIENT":0.3,"INVERT_DISTANCE":350,"MAX_SPEED":9,"MOBILE_SPEED_COEFFICIENT":1.5,"SPEED":4.2},"keycodes":{"JUMP":{"32":1,"38":1},"DUCK":{"40":1},"RESTART":{"13":1}},"trex":{"config":{"DROP_VELOCITY":-5,"FLASH_OFF":175,"FLASH_ON":100,"HEIGHT":47,"HEIGHT_DUCK":25,"INTRO_DURATION":1500,"SPEED_DROP_COEFFICIENT":3,"SPRITE_WIDTH":262,"START_X_POS":50,"WIDTH":44,"WIDTH_DUCK":59},"normalJumpConfig":{"GRAVITY":0.6,"MAX_JUMP_HEIGHT":30,"MIN_JUMP_HEIGHT":30,"INITIAL_JUMP_VELOCITY":-10},"slowJumpConfig":{"GRAVITY":0.25,"MAX_JUMP_HEIGHT":50,"MIN_JUMP_HEIGHT":45,"INITIAL_JUMP_VELOCITY":-20},"collisionBoxes":{"DUCKING":[{"x":1,"y":18,"width":55,"height":25}],"RUNNING":[{"x":22,"y":0,"width":17,"height":16},{"x":1,"y":18,"width":30,"height":9},{"x":10,"y":35,"width":14,"height":8},{"x":1,"y":24,"width":29,"height":5},{"x":5,"y":30,"width":21,"height":4},{"x":9,"y":34,"width":15,"height":4}]},"animFrames":{"WAITING":{"frames":[44,0],"msPerFrame":333.3333333333333},"RUNNING":{"frames":[88,132],"msPerFrame":83.33333333333333},"CRASHED":{"frames":[220],"msPerFrame":16.666666666666668},"JUMPING":{"frames":[0],"msPerFrame":16.666666666666668},"DUCKING":{"frames":[264,323],"msPerFrame":125}},"blinkTimingMs":7000,"startJumpFormula":"jumpVelocity = INITIAL_JUMP_VELOCITY - (speed / 10)"},"obstacles":{"MAX_GAP_COEFFICIENT":1.5,"MAX_OBSTACLE_LENGTH":3,"MAX_OBSTACLE_DUPLICATION":2,"types":[{"type":"CACTUS_SMALL","width":17,"height":35,"yPos":105,"multipleSpeed":4,"minGap":120,"minSpeed":0,"collisionBoxes":[{"x":0,"y":7,"width":5,"height":27},{"x":4,"y":0,"width":6,"height":34},{"x":10,"y":4,"width":7,"height":14}]},{"type":"CACTUS_LARGE","width":25,"height":50,"yPos":90,"multipleSpeed":7,"minGap":120,"minSpeed":0,"collisionBoxes":[{"x":0,"y":12,"width":7,"height":38},{"x":8,"y":0,"width":7,"height":49},{"x":13,"y":10,"width":10,"height":38}]},{"type":"PTERODACTYL","width":46,"height":40,"yPos":[100,75,50],"yPosMobile":[100,50],"multipleSpeed":999,"minSpeed":8.5,"minGap":150,"collisionBoxes":[{"x":15,"y":15,"width":16,"height":5},{"x":18,"y":21,"width":24,"height":6},{"x":2,"y":14,"width":4,"height":3},{"x":6,"y":10,"width":4,"height":7},{"x":10,"y":8,"width":6,"height":9}],"numFrames":2,"frameRate":166.66666666666666,"speedOffset":0.8}],"getGapFormula":"minGap = round(obstacleWidth * speed + type.minGap * gapCoefficient); maxGap = round(minGap * MAX_GAP_COEFFICIENT); gap = random(minGap, maxGap)"},"distanceMeter":{"dimensions":{"WIDTH":10,"HEIGHT":13,"DEST_WIDTH":11},"yPos":[0,13,27,40,53,67,80,93,107,120],"config":{"MAX_DISTANCE_UNITS":5,"ACHIEVEMENT_DISTANCE":100,"COEFFICIENT":0.025,"FLASH_DURATION":250,"FLASH_ITERATIONS":3,"HIGH_SCORE_HIT_AREA_PADDING":4}},"cloud":{"HEIGHT":14,"MAX_CLOUD_GAP":400,"MAX_SKY_LEVEL":30,"MIN_CLOUD_GAP":100,"MIN_SKY_LEVEL":71,"WIDTH":46},"nightMode":{"config":{"FADE_SPEED":0.035,"HEIGHT":40,"MOON_SPEED":0.25,"NUM_STARS":2,"STAR_SIZE":9,"STAR_SPEED":0.3,"STAR_MAX_Y":70,"WIDTH":20},"phases":[140,120,100,60,40,20,0]},"horizon":{"BG_CLOUD_SPEED":0.2,"BUMPY_THRESHOLD":0.3,"CLOUD_FREQUENCY":0.5,"HORIZON_HEIGHT":16,"MAX_CLOUDS":6},"horizonLine":{"WIDTH":600,"HEIGHT":12,"YPOS":127},"gameOverPanel":{"RESTART_ANIM_DURATION":875,"LOGO_PAUSE_DURATION":875,"FLASH_ITERATIONS":5,"animConfig":{"frames":[0,36,72,108,144,180,216,252],"msPerFrame":109.375},"dimensions":{"TEXT_X":0,"TEXT_Y":13,"TEXT_WIDTH":191,"TEXT_HEIGHT":11,"RESTART_WIDTH":36,"RESTART_HEIGHT":32}},"sprites":{"TREX":{"WAITING_1":{"x":44,"w":44,"h":47,"xOffset":0},"WAITING_2":{"x":0,"w":44,"h":47,"xOffset":0},"RUNNING_1":{"x":88,"w":44,"h":47,"xOffset":0},"RUNNING_2":{"x":132,"w":44,"h":47,"xOffset":0},"JUMPING":{"x":0,"w":44,"h":47,"xOffset":0},"CRASHED":{"x":220,"w":44,"h":47,"xOffset":0},"COLLISION_BOXES":[{"x":22,"y":0,"width":17,"height":16},{"x":1,"y":18,"width":30,"height":9},{"x":10,"y":35,"width":14,"height":8},{"x":1,"y":24,"width":29,"height":5},{"x":5,"y":30,"width":21,"height":4},{"x":9,"y":34,"width":15,"height":4}]},"LDPI":{"BACKGROUND_EL":{"x":86,"y":2},"CACTUS_LARGE":{"x":332,"y":2},"CACTUS_SMALL":{"x":228,"y":2},"OBSTACLE_2":{"x":332,"y":2},"OBSTACLE":{"x":228,"y":2},"CLOUD":{"x":86,"y":2},"HORIZON":{"x":2,"y":54},"MOON":{"x":484,"y":2},"PTERODACTYL":{"x":134,"y":2},"RESTART":{"x":2,"y":68},"TEXT_SPRITE":{"x":655,"y":2},"TREX":{"x":848,"y":2},"STAR":{"x":645,"y":2},"COLLECTABLE":{"x":2,"y":2},"ALT_GAME_END":{"x":121,"y":2}},"HDPI":{"BACKGROUND_EL":{"x":166,"y":2},"CACTUS_LARGE":{"x":652,"y":2},"CACTUS_SMALL":{"x":446,"y":2},"OBSTACLE_2":{"x":652,"y":2},"OBSTACLE":{"x":446,"y":2},"CLOUD":{"x":166,"y":2},"HORIZON":{"x":2,"y":104},"MOON":{"x":954,"y":2},"PTERODACTYL":{"x":260,"y":2},"RESTART":{"x":2,"y":130},"TEXT_SPRITE":{"x":1294,"y":2},"TREX":{"x":1678,"y":2},"STAR":{"x":1276,"y":2},"COLLECTABLE":{"x":4,"y":4},"ALT_GAME_END":{"x":242,"y":4}},"MAX_GAP_COEFFICIENT":1.5,"MAX_OBSTACLE_LENGTH":3,"HAS_CLOUDS":1,"BOTTOM_PAD":10,"LINES":[{"SOURCE_X":2,"SOURCE_Y":52,"WIDTH":600,"HEIGHT":12,"YPOS":127}],"BACKGROUND_EL":{"CLOUD":{"HEIGHT":14,"MAX_CLOUD_GAP":400,"MAX_SKY_LEVEL":30,"MIN_CLOUD_GAP":100,"MIN_SKY_LEVEL":71,"OFFSET":4,"WIDTH":46,"X_POS":1,"Y_POS":120}},"BACKGROUND_EL_CONFIG":{"MAX_BG_ELS":1,"MAX_GAP":400,"MIN_GAP":100,"POS":0,"SPEED":0.5,"Y_POS":125}}};</script>
+  <script>
+(function () {
+  const D = window.DINO_DATA || {};
+  const canvas = document.getElementById('game');
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  const GROUND_Y = 195;          // 鸭子脚底（官方画布对应 y=140：地平线 127 + 底部留白）
+  const SCALE = 3;
+  const HERO_X = 80;
+
+  // ===== 从官方数据装配配置（数据缺失时回退到官方默认值） =====
+  const RC = D.runnerConfig || {}, NC = D.normalConfig || {};
+  const TC = (D.trex && D.trex.config) || {}, JC = (D.trex && D.trex.normalJumpConfig) || {};
+  const DM = (D.distanceMeter && D.distanceMeter.config) || {};
+  const FPS = (D.canvas && D.canvas.FPS) || 60;
+  const CFG = {
+    FPS: FPS,
+    MS_PER_FRAME: 1000 / FPS,
+    GRAVITY: JC.GRAVITY || 0.6,
+    INITIAL_JUMP_VELOCITY: JC.INITIAL_JUMP_VELOCITY || -10,   // 起跳时再减去 speed / 10（官方 startJump）
+    MIN_JUMP_HEIGHT: JC.MIN_JUMP_HEIGHT || 30,
+    MAX_JUMP_HEIGHT: JC.MAX_JUMP_HEIGHT || 30,
+    DROP_VELOCITY: TC.DROP_VELOCITY || -5,
+    HEIGHT: TC.HEIGHT || 47, HEIGHT_DUCK: TC.HEIGHT_DUCK || 25,
+    WIDTH: TC.WIDTH || 44, WIDTH_DUCK: TC.WIDTH_DUCK || 59,
+    SPEED: NC.SPEED || 6,
+    ACCELERATION: NC.ACCELERATION || 0.001,      // 官方：每帧 +0.001（不是每毫秒）
+    MAX_SPEED: NC.MAX_SPEED || 13,
+    GAP_COEFFICIENT: NC.GAP_COEFFICIENT || 0.6,
+    INVERT_DISTANCE: NC.INVERT_DISTANCE || 700,
+    SPEED_DROP_COEFFICIENT: RC.SPEED_DROP_COEFFICIENT || 3,
+    CLEAR_TIME: RC.CLEAR_TIME || 3000,          // 开局多久后开始出现障碍（毫秒）
+    GAMEOVER_CLEAR_TIME: RC.GAMEOVER_CLEAR_TIME || 1200,
+    MAX_OBSTACLE_LENGTH: RC.MAX_OBSTACLE_LENGTH || 3,
+    MAX_OBSTACLE_DUPLICATION: RC.MAX_OBSTACLE_DUPLICATION || 2,
+    MAX_CLOUDS: RC.MAX_CLOUDS || 6,
+    CLOUD_FREQUENCY: RC.CLOUD_FREQUENCY || 0.5,
+    BG_CLOUD_SPEED: RC.BG_CLOUD_SPEED || 0.2,
+    INVERT_FADE_DURATION: RC.INVERT_FADE_DURATION || 12000,
+    DISTANCE_COEFFICIENT: DM.COEFFICIENT || 0.025,   // 官方：分数 = 距离 × 0.025
+    ACHIEVEMENT_DISTANCE: DM.ACHIEVEMENT_DISTANCE || 100,
+    FLASH_DURATION: DM.FLASH_DURATION || 250,
+    FLASH_ITERATIONS: DM.FLASH_ITERATIONS || 3
+  };
+  const OB_TYPES = (D.obstacles && D.obstacles.types) || [];
+  const MAX_GAP_COEFFICIENT = (D.obstacles && D.obstacles.MAX_GAP_COEFFICIENT) || 1.5;
+  const CLOUD_CFG = D.cloud || { HEIGHT: 14, MAX_CLOUD_GAP: 400, MAX_SKY_LEVEL: 30, MIN_CLOUD_GAP: 100, MIN_SKY_LEVEL: 71, WIDTH: 46 };
+  const NIGHT_CFG = D.nightMode || { config: { FADE_SPEED: 0.035, HEIGHT: 40, MOON_SPEED: 0.25, STAR_SIZE: 9, STAR_SPEED: 0.3, STAR_MAX_Y: 70, WIDTH: 20 }, phases: [140, 120, 100, 60, 40, 20, 0] };
+
+  const note = document.getElementById('dataNote');
+  if (note) {
+    note.textContent = '游戏参数读取自内嵌官方数据（Chromium 官方 T-Rex Runner 源码提取）：'
+      + '重力 ' + CFG.GRAVITY + '、起跳 ' + CFG.INITIAL_JUMP_VELOCITY + ' - speed/10、轻跳截断 ' + CFG.DROP_VELOCITY
+      + '、初速 ' + CFG.SPEED + '、加速度 ' + CFG.ACCELERATION + '/帧、最高速 ' + CFG.MAX_SPEED
+      + '、间距系数 ' + CFG.GAP_COEFFICIENT + '、云速 ' + CFG.BG_CLOUD_SPEED
+      + '、夜间每 ' + CFG.INVERT_DISTANCE + ' 分切换、分数 = 距离 × ' + CFG.DISTANCE_COEFFICIENT
+      + '、官方多矩形碰撞盒、开局 ' + (CFG.CLEAR_TIME / 1000) + ' 秒后出障碍。';
+  }
+
+  const HERO_COLOR = '#535353';
+  const EYE_COLOR = '#ffffff';
+  const CACTUS_COLOR = '#567d46';
+  const PTERO_COLOR = '#535353';
+  const DAY_BG = '#f7f7f7', NIGHT_BG = '#202020';
+  const DAY_FG = '#535353', NIGHT_FG = '#f0f0f0';
+
+  // ---------- 像素精灵（小鸭子，保持原画风） ----------
+  const RUN1 = [
+    '..............#####...', '.............#######..', '.............#######..',
+    '.............####e###.', '.............#######..', '.............#####....',
+    '.............#####....', '..#..........#####....', '..###........#####....',
+    '..#####......######...', '.###################..', '.####################.',
+    '######################', '######################', '######################',
+    '######################', '.####################.', '..##################..',
+    '...###...#####...##...', '...##....#####........'
+  ];
+  const RUN2 = [
+    '..............#####...', '.............#######..', '.............#######..',
+    '.............####e###.', '.............#######..', '.............#####....',
+    '.............#####....', '....#........#####....', '...###.......#####....',
+    '...#####.....######...', '.###################..', '.####################.',
+    '######################', '######################', '######################',
+    '######################', '.####################.', '..##################..',
+    '...##....#####...##...', '..###.....#####.......'
+  ];
+  const JUMP_SPRITE = [
+    '..............#####...', '.............#######..', '.............#######..',
+    '.............####e###.', '.............#######..', '.............#####....',
+    '..#..........#####....', '..###........#####....', '..#####......######...',
+    '.###################..', '.####################.', '######################',
+    '######################', '.####################.', '..##################..',
+    '...###...#####...##...', '...##....#####........'
+  ];
+  const DOWN1 = [
+    '......................', '......................', '......................',
+    '..............#####...', '.............#######..', '.............####e###.',
+    '.............#######..', '..#.........#######...', '..###......########...',
+    '..#####..###########..', '.####################.', '.####################.',
+    '######################', '######################'
+  ];
+  const DOWN2 = [
+    '......................', '......................', '......................',
+    '..............#####...', '.............#######..', '.............####e###.',
+    '.............#######..', '...#........#######...', '...###.....########...',
+    '...#####..###########..', '.####################.', '.####################.',
+    '######################', '######################'
+  ];
+  const CACTUS_SMALL = [
+    '....##....', '....##....', '.##.##.##.', '.##.##.##.', '.########.',
+    '..######..', '..######..', '..######..', '..######..', '..######..', '..######..'
+  ];
+  const CACTUS_LARGE = [
+    '....##....', '....##....', '...####...', '..######..', '.##.##.##.',
+    '.##.##.##.', '.##.##.##.', '.########.', '.########.', '..######..',
+    '..######..', '..######..', '..######..', '..######..', '..######..', '..######..'
+  ];
+  const PTERO1 = [
+    '......##......', '.....####.....', '....######....', '...########...',
+    '..##########..', '.############.', '..###..###....', '.##......##...'
+  ];
+  const PTERO2 = [
+    '..............', '..............', '......##......', '.....####.....',
+    '....######....', '...########...', '..##########..', '.###..##..###.',
+    '##..........##'
+  ];
+
+  // 官方障碍类型 -> 鸭子版精灵
+  const SPRITE_FOR = {
+    CACTUS_SMALL: CACTUS_SMALL,
+    CACTUS_LARGE: CACTUS_LARGE,
+    PTERODACTYL: PTERO1
+  };
+
+  function spriteSize(m) {
+    return { w: Math.max.apply(null, m.map(function (r) { return r.length; })) * SCALE, h: m.length * SCALE };
+  }
+  function drawSprite(m, x, yBottom, color) {
+    const top = yBottom - m.length * SCALE;
+    for (let r = 0; r < m.length; r++) {
+      for (let c = 0; c < m[r].length; c++) {
+        const ch = m[r][c];
+        if (ch === '#') { ctx.fillStyle = color; ctx.fillRect(x + c * SCALE, top + r * SCALE, SCALE, SCALE); }
+        else if (ch === 'e') { ctx.fillStyle = EYE_COLOR; ctx.fillRect(x + c * SCALE, top + r * SCALE, SCALE, SCALE); }
+      }
+    }
+  }
+  function lerp(a, b, t) { return a + (b - a) * t; }
+  function mixColor(c1, c2, t) {
+    const p = function (h) { return [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]; };
+    const a = p(c1), b = p(c2);
+    return 'rgb(' + Math.round(lerp(a[0], b[0], t)) + ',' + Math.round(lerp(a[1], b[1], t)) + ',' + Math.round(lerp(a[2], b[2], t)) + ')';
+  }
+
+  // ---------- 官方碰撞检测（CollisionBox / boxCompare / createAdjustedCollisionBox） ----------
+  function boxCompare(a, b) {
+    return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+  }
+  function outerBox(x, y, w, h) { return { x: x + 1, y: y + 1, w: w - 2, h: h - 2 }; }   // 官方：四周留 1px 白边
+  function checkForCollision(heroBox, heroBoxes, o) {
+    const ob = outerBox(o.x, o.y - o.height, o.width, o.height);
+    if (!boxCompare(heroBox, ob)) return false;
+    const obs = obstacleBoxes(o);
+    for (let i = 0; i < heroBoxes.length; i++) {
+      for (let j = 0; j < obs.length; j++) {
+        if (boxCompare(heroBoxes[i], obs[j])) return true;
+      }
+    }
+    return false;
+  }
+
+  // 恐龙碰撞盒（官方 Trex.collisionBoxes；数据为 {x,y,width,height}），按鸭子精灵尺寸等比缩放
+  // y 基准为"站立高度"（官方 ducking 盒同样以站立位置为基准）
+  const TREX_BOXES = (D.trex && D.trex.collisionBoxes) || {
+    RUNNING: [[22, 0, 17, 16], [1, 18, 30, 9], [10, 35, 14, 8], [1, 24, 29, 5], [5, 30, 21, 4], [9, 34, 15, 4]],
+    DUCKING: [[1, 18, 55, 25]]
+  };
+  function heroBoxes() {
+    const ducking = hero.ducking && !hero.jumping;
+    const src = (ducking ? TREX_BOXES.DUCKING : TREX_BOXES.RUNNING).map(function (b) {
+      return Array.isArray(b) ? b : [b.x, b.y, b.width, b.height];
+    });
+    const stand = spriteSize(RUN1);
+    const sx = (ducking ? spriteSize(DOWN1).w / CFG.WIDTH_DUCK : stand.w / CFG.WIDTH);
+    const sy = stand.h / CFG.HEIGHT;
+    const top = hero.y - stand.h;
+    return src.map(function (b) {
+      return { x: HERO_X + b[0] * sx, y: top + b[1] * sy, w: b[2] * sx, h: b[3] * sy };
+    });
+  }
+  // 障碍碰撞盒（官方 Obstacle.init：成组时中间盒拉宽、右侧盒贴右边缘）
+  function obstacleBoxes(o) {
+    const def = o.def, totalW = def.width * o.size;
+    const src = def.collisionBoxes.map(function (b) { return { x: b.x, y: b.y, w: b.width, h: b.height }; });
+    if (o.size > 1) {
+      src[1].w = totalW - src[0].w - src[2].w;
+      src[2].x = totalW - src[2].w;
+    }
+    const sx = o.width / totalW, sy = o.height / def.height, top = o.y - o.height;
+    return src.map(function (b) { return { x: o.x + b.x * sx, y: top + b.y * sy, w: b.w * sx, h: b.h * sy }; });
+  }
+
+  // ---------- 音效（官方 ogg 内嵌为 data URI，file:// 下可直接播放） ----------
+  const SOUND_FILES = {"BUTTON_PRESS": "data:audio/ogg;base64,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", "HIT": "data:audio/ogg;base64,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", "SCORE": "data:audio/ogg;base64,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"};
+  let audioCtx = null;
+  const snd = {};
+  Object.keys(SOUND_FILES).forEach(function (k) {
+    const a = new Audio(SOUND_FILES[k]);
+    a.preload = 'auto';
+    snd[k] = a;
+  });
+  function initAudio() {
+    if (!audioCtx) {
+      try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { audioCtx = null; }
+    }
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+  }
+  function beep(freq, dur, type, vol) {
+    if (!audioCtx) return;
+    type = type || 'square'; vol = vol || 0.04;
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = type; o.frequency.value = freq;
+    g.gain.setValueAtTime(vol, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(); o.stop(audioCtx.currentTime + dur);
+  }
+  function playSound(key, fallback) {
+    const a = snd[key];
+    if (!a) { if (fallback) fallback(); return; }
+    try {
+      a.currentTime = 0;
+      const p = a.play();
+      if (p && p.catch) p.catch(function () { if (fallback) fallback(); });
+    } catch (e) { if (fallback) fallback(); }
+  }
+
+  // ---------- 游戏状态 ----------
+  let state = 'START';
+  let distanceRan = 0, score = 0, highScore = 0, frameCount = 0, overTime = 0;
+  let speed = CFG.SPEED, runningTime = 0, lastTime = 0;
+  let obstacles = [], obstacleHistory = [];
+  const hero = { y: GROUND_Y, vy: 0, jumping: false, ducking: false, speedDrop: false, reachedMinHeight: false };
+  const night = { opacity: 0, phase: 0, moonX: W - 150, moonY: 30 };   // 官方起始 x = 画布宽 - 50，这里左移以避开右上角计分
+  const achievement = { active: false, flashTimer: 0, flashIterations: 0, paint: true, lastMilestone: 0 };
+  const clouds = [];
+
+  try { highScore = parseInt(localStorage.getItem('duckHigh') || '0', 10) || 0; } catch (e) {}
+
+  const stars = [];
+  for (let i = 0; i < 40; i++) stars.push({ x: Math.random() * W, y: 15 + Math.random() * 110 });
+
+  function resetGame() {
+    obstacles = []; obstacleHistory = []; distanceRan = 0; score = 0; frameCount = 0;
+    speed = CFG.SPEED; runningTime = 0;
+    hero.y = GROUND_Y; hero.vy = 0; hero.jumping = false; hero.ducking = false; hero.speedDrop = false; hero.reachedMinHeight = false;
+    achievement.active = false; achievement.flashTimer = 0; achievement.flashIterations = 0; achievement.lastMilestone = 0;
+    downSources.key = downSources.drag = downSources.pad = downSources.tilt = false;
+    padJumpPrev = false; tiltBase = null; tiltJumpArmed = true;
+  }
+  function startGame() {
+    initAudio(); resetGame(); state = 'PLAYING'; lastTime = performance.now();
+    playSound('BUTTON_PRESS', function () { beep(620, 0.09); });
+  }
+  function gameOver() {
+    state = 'GAMEOVER'; overTime = performance.now();
+    playSound('HIT', function () { beep(170, 0.35, 'sawtooth', 0.06); });
+    achievement.active = false;
+    if (score > highScore) {
+      highScore = score;
+      try { localStorage.setItem('duckHigh', String(highScore)); } catch (e) {}
+    }
+  }
+
+  // ---------- 跳跃（官方 Trex.startJump / endJump / updateJump / setSpeedDrop） ----------
+  function startJump() {
+    if (hero.jumping || hero.ducking) return;
+    hero.vy = CFG.INITIAL_JUMP_VELOCITY - (speed / 10);
+    hero.jumping = true; hero.reachedMinHeight = false; hero.speedDrop = false;
+    playSound('BUTTON_PRESS', function () { beep(520, 0.09); });
+  }
+  function endJump() {
+    if (hero.reachedMinHeight && hero.vy < CFG.DROP_VELOCITY) hero.vy = CFG.DROP_VELOCITY;
+  }
+  function updateJump(dt) {
+    const frames = dt / CFG.MS_PER_FRAME;
+    const minJumpY = GROUND_Y - CFG.MIN_JUMP_HEIGHT;   // 官方 minJumpHeight = groundYPos - MIN_JUMP_HEIGHT
+    if (hero.speedDrop) hero.y += Math.round(hero.vy * CFG.SPEED_DROP_COEFFICIENT * frames);
+    else hero.y += Math.round(hero.vy * frames);
+    hero.vy += CFG.GRAVITY * frames;
+    if (hero.y < minJumpY || hero.speedDrop) hero.reachedMinHeight = true;
+    if (hero.y < CFG.MAX_JUMP_HEIGHT || hero.speedDrop) endJump();   // 官方：到达最高点后强制 endJump
+    if (hero.y > GROUND_Y) {
+      hero.y = GROUND_Y; hero.vy = 0; hero.jumping = false; hero.reachedMinHeight = false;
+      // 官方：下键仍按住时，落地直接变成下蹲
+      hero.speedDrop = false;
+      applyDown();
+    }
+  }
+  function setSpeedDrop() { hero.speedDrop = true; hero.vy = 1; }
+
+  // 官方：按跳跃键 = 开始 / 重开 / 起跳（下蹲中不可跳）
+  function handleAction(source) {
+    if (state === 'START') { startGame(); return; }
+    if (state === 'GAMEOVER') {
+      // 官方 GAMEOVER_CLEAR_TIME：跳跃键需等待，点击 / Enter 可立即重开
+      const wait = (source === 'pointer' || source === 'restart') ? 0 : CFG.GAMEOVER_CLEAR_TIME;
+      if (performance.now() - overTime >= wait) startGame();
+      return;
+    }
+    if (state === 'PLAYING') startJump();
+  }
+
+  // ---------- 障碍物（官方 Obstacle / Horizon.addNewObstacle / getGap） ----------
+  function spriteForType(type, size) {
+    const m = SPRITE_FOR[type];
+    const w = spriteSize(m).w;
+    const spacing = type === 'PTERODACTYL' ? 0 : w + 4;
+    const parts = [];
+    for (let i = 0; i < size; i++) parts.push({ m: m, dx: i * spacing });
+    return parts;
+  }
+  function createObstacle(type, speedNow) {
+    let size = 1 + Math.floor(Math.random() * CFG.MAX_OBSTACLE_LENGTH);
+    if (size > 1 && type.multipleSpeed > speedNow) size = 1;
+    // 官方 yPos 为障碍顶部；换算为相对脚底的底部偏移
+    let bottomOffset = 0;
+    if (Array.isArray(type.yPos)) {
+      const ref = type.yPos[0] + type.height;
+      bottomOffset = ref - (type.yPos[Math.floor(Math.random() * type.yPos.length)] + type.height);
+    }
+    const parts = spriteForType(type.type, size);
+    const pw = Math.max.apply(null, parts.map(function (p) { return p.dx + spriteSize(p.m).w; }));
+    const ph = Math.max.apply(null, parts.map(function (p) { return spriteSize(p.m).h; }));
+    // 官方 getGap：minGap = round(width*speed + minGap*gapCoefficient)，再随机到 1.5 倍
+    const minGap = Math.round(pw * speedNow + type.minGap * CFG.GAP_COEFFICIENT);
+    const maxGap = Math.round(minGap * MAX_GAP_COEFFICIENT);
+    return {
+      def: type, type: type.type, size: size, parts: parts, ptero: type.type === 'PTERODACTYL',
+      x: W + 20, y: GROUND_Y - bottomOffset, width: pw, height: ph,
+      gap: minGap + Math.random() * (maxGap - minGap),
+      speedOffset: type.speedOffset ? (Math.random() > 0.5 ? type.speedOffset : -type.speedOffset) : 0,
+      followingCreated: false, frame: 0, timer: 0
+    };
+  }
+  function duplicateCheck(nextType) {
+    let count = 0;
+    for (let i = 0; i < obstacleHistory.length; i++) {
+      count = obstacleHistory[i] === nextType ? count + 1 : 0;
+    }
+    return count >= CFG.MAX_OBSTACLE_DUPLICATION;
+  }
+  function addNewObstacle(speedNow) {
+    for (let tries = 0; tries < 20; tries++) {
+      const t = OB_TYPES[Math.floor(Math.random() * OB_TYPES.length)];
+      if (duplicateCheck(t.type) || speedNow < t.minSpeed) continue;
+      obstacles.push(createObstacle(t, speedNow));
+      obstacleHistory.unshift(t.type);
+      if (obstacleHistory.length > 1) obstacleHistory.splice(CFG.MAX_OBSTACLE_DUPLICATION);
+      return;
+    }
+  }
+  function updateObstacles(dt, speedNow) {
+    const frames = dt / CFG.MS_PER_FRAME;
+    for (let i = 0; i < obstacles.length; i++) {
+      const o = obstacles[i];
+      o.x -= (speedNow + o.speedOffset) * frames;
+      if (o.ptero) {
+        o.timer += dt;
+        const fr = o.def.frameRate || 1000 / 6;
+        if (o.timer >= fr) { o.frame = (o.frame + 1) % (o.def.numFrames || 2); o.timer = 0; }
+      }
+    }
+    obstacles = obstacles.filter(function (o) { return o.x + o.width > 0; });
+    // 官方：上一个障碍完全进入画面并留出 gap 后，才生成下一个
+    if (obstacles.length === 0) {
+      addNewObstacle(speedNow);
+    } else {
+      const last = obstacles[obstacles.length - 1];
+      if (last && !last.followingCreated && last.x + last.width + last.gap < W) {
+        addNewObstacle(speedNow);
+        last.followingCreated = true;
+      }
+    }
+  }
+
+  function currentSprite() {
+    if (hero.jumping) return JUMP_SPRITE;
+    if (hero.ducking) return (Math.floor(frameCount / 6) % 2) ? DOWN1 : DOWN2;
+    return (Math.floor(frameCount / Math.max(3, 10 - speed * 0.4)) % 2) ? RUN1 : RUN2;
+  }
+
+  // ---------- 云（官方 Cloud.config / Horizon.updateClouds） ----------
+  function addCloud() {
+    clouds.push({
+      x: W + Math.random() * 100,
+      y: CLOUD_CFG.MAX_SKY_LEVEL + Math.random() * (CLOUD_CFG.MIN_SKY_LEVEL - CLOUD_CFG.MAX_SKY_LEVEL),
+      gap: CLOUD_CFG.MIN_CLOUD_GAP + Math.random() * (CLOUD_CFG.MAX_CLOUD_GAP - CLOUD_CFG.MIN_CLOUD_GAP)
+    });
+  }
+  function updateClouds(dt, speedNow) {
+    const elSpeed = CLOUD_CFG.WIDTH ? (CFG.BG_CLOUD_SPEED / 1000 * dt * speedNow) : 0.2 * speedNow / 60;
+    for (let i = clouds.length - 1; i >= 0; i--) {
+      clouds[i].x -= Math.ceil(elSpeed);
+      if (clouds[i].x + CLOUD_CFG.WIDTH <= 0) clouds.splice(i, 1);
+    }
+    if (clouds.length === 0) { addCloud(); return; }
+    const last = clouds[clouds.length - 1];
+    if (clouds.length < CFG.MAX_CLOUDS && (W - last.x) > last.gap && CFG.CLOUD_FREQUENCY > Math.random()) addCloud();
+  }
+
+  // ---------- 更新 ----------
+  function update(now) {
+    let dt = now - (lastTime || now);
+    lastTime = now;
+    dt = Math.min(dt, CFG.MS_PER_FRAME * 3);   // 切后台回来时不瞬移
+    frameCount++;
+    pollGamepad();
+
+    if (state !== 'PLAYING') {
+      clouds.forEach(function (c) { c.x -= CFG.BG_CLOUD_SPEED * CFG.SPEED / CFG.FPS; if (c.x < -60) c.x = W + Math.random() * 120; });
+      return;
+    }
+
+    if (hero.jumping) updateJump(dt);
+    runningTime += dt;
+    const hasObstacles = runningTime > CFG.CLEAR_TIME;   // 官方 CLEAR_TIME：开局缓冲
+
+    // 官方：distanceRan += currentSpeed * dt / msPerFrame；分数 = round(distanceRan * 0.025)
+    const frames = dt / CFG.MS_PER_FRAME;
+    distanceRan += speed * frames;
+    if (speed < CFG.MAX_SPEED) speed += CFG.ACCELERATION * frames;   // 官方：每帧 +0.001
+    const prevScore = score;
+    score = Math.round(distanceRan * CFG.DISTANCE_COEFFICIENT);
+
+    updateClouds(dt, speed);
+    if (hasObstacles) updateObstacles(dt, speed);
+
+    // 官方：只检测最前面的障碍
+    let collision = false;
+    if (hasObstacles && obstacles.length) {
+      const stand = spriteSize(RUN1);
+      collision = checkForCollision(outerBox(HERO_X, hero.y - stand.h, stand.w, stand.h), heroBoxes(), obstacles[0]);
+    }
+    if (collision) { gameOver(); return; }
+
+    // 成就（官方 DistanceMeter.update：每 100 分闪烁并播放音效）
+    if (achievement.active) {
+      achievement.flashTimer += dt;
+      if (achievement.flashTimer < CFG.FLASH_DURATION) achievement.paint = false;
+      else if (achievement.flashTimer > CFG.FLASH_DURATION * 2) { achievement.flashTimer = 0; achievement.flashIterations++; }
+      if (achievement.flashIterations > CFG.FLASH_ITERATIONS) { achievement.active = false; achievement.paint = true; }
+    } else {
+      const milestone = Math.floor(score / CFG.ACHIEVEMENT_DISTANCE);
+      if (score > 0 && milestone > achievement.lastMilestone) {
+        achievement.lastMilestone = milestone;
+        achievement.active = true; achievement.flashTimer = 0; achievement.flashIterations = 0; achievement.paint = false;
+        playSound('SCORE', function () { beep(830, 0.1); setTimeout(function () { beep(1120, 0.12); }, 120); });
+      }
+    }
+
+    // 夜间（官方 NightMode：每 INVERT_DISTANCE 分切换一次，opacity 每帧渐变 FADE_SPEED）
+    const target = score > 0 && (Math.floor(score / CFG.INVERT_DISTANCE) % 2) === 1;
+    const fade = NIGHT_CFG.config.FADE_SPEED;
+    if (target && night.opacity < 1) { if (night.opacity === 0) night.phase = (night.phase + 1) % NIGHT_CFG.phases.length; night.opacity = Math.min(1, night.opacity + fade); }
+    else if (!target && night.opacity > 0) { night.opacity = Math.max(0, night.opacity - fade); if (night.opacity === 0) placeStars(); }
+    if (night.opacity > 0) {
+      night.moonX -= NIGHT_CFG.config.MOON_SPEED;
+      if (night.moonX < -NIGHT_CFG.config.WIDTH * 2) night.moonX = W + 20;      stars.forEach(function (s) { s.x -= NIGHT_CFG.config.STAR_SPEED; if (s.x < 0) s.x = W; });
+    }
+  }
+  function placeStars() {
+    for (let i = 0; i < stars.length; i++) { stars[i].x = Math.random() * W; stars[i].y = 15 + Math.random() * NIGHT_CFG.config.STAR_MAX_Y; }
+  }
+
+  // ---------- 绘制 ----------
+  const moonCanvas = document.createElement('canvas');
+  moonCanvas.width = 60; moonCanvas.height = 40;
+  function drawMoon() {
+    const mc = moonCanvas.getContext('2d');
+    mc.clearRect(0, 0, 60, 40);
+    mc.fillStyle = NIGHT_FG;
+    mc.beginPath(); mc.arc(20, 20, 20, 0, Math.PI * 2); mc.fill();
+    // 官方 phases 由 140（新月）递减到 0（满月）：遮罩圆随 shift 增大而盖住更多
+    const shift = NIGHT_CFG.phases[night.phase];
+    mc.globalCompositeOperation = 'destination-out';
+    mc.beginPath(); mc.arc(20 + 40 * (1 - shift / 140), 20, 20, 0, Math.PI * 2); mc.fill();
+    mc.globalCompositeOperation = 'source-over';
+    ctx.globalAlpha = night.opacity;
+    ctx.drawImage(moonCanvas, Math.round(night.moonX), night.moonY);
+    ctx.globalAlpha = 1;
+  }
+  function drawCloud(x, y, color) {
+    ctx.fillStyle = color;
+    ctx.fillRect(x, y + 8, 40, 8);
+    ctx.fillRect(x + 10, y, 20, 8);
+    ctx.fillRect(x + 30, y + 4, 20, 12);
+  }
+  function draw() {
+    const t = night.opacity;
+    ctx.fillStyle = mixColor(DAY_BG, NIGHT_BG, t);
+    ctx.fillRect(0, 0, W, H);
+
+    if (t > 0) {
+      ctx.globalAlpha = t;
+      ctx.fillStyle = '#e8e8e8';
+      stars.forEach(function (s) { ctx.fillRect(s.x, s.y, 2, 2); });
+      ctx.globalAlpha = 1;
+      drawMoon();
+    }
+    clouds.forEach(function (c) { drawCloud(c.x, c.y, mixColor('#ffffff', '#2f2f2f', t)); });
+
+    ctx.strokeStyle = mixColor('#535353', '#777777', t);
+    ctx.lineWidth = 2;
+    ctx.setLineDash([12, 8]);
+    ctx.beginPath(); ctx.moveTo(0, GROUND_Y); ctx.lineTo(W, GROUND_Y); ctx.stroke();
+    ctx.setLineDash([]);
+
+    obstacles.forEach(function (o) {
+      const m = o.ptero ? ((o.frame % 2) ? PTERO2 : PTERO1) : o.parts[0].m;
+      o.parts.forEach(function (p) { drawSprite(o.ptero ? m : p.m, o.x + p.dx, o.y, o.ptero ? PTERO_COLOR : CACTUS_COLOR); });
+    });
+
+    drawSprite(currentSprite(), HERO_X, hero.y, HERO_COLOR);
+
+    const fg = mixColor(DAY_FG, NIGHT_FG, t);
+    ctx.font = 'bold 18px "Courier New", monospace';
+    ctx.fillStyle = fg;
+    ctx.textAlign = 'right';
+    if (achievement.paint) {
+      ctx.fillText('得分 ' + score, W - 20, 28);
+      ctx.font = '14px "Courier New", monospace';
+      ctx.globalAlpha = 0.8;
+      ctx.fillText('最高 ' + highScore, W - 20, 48);
+      ctx.globalAlpha = 1;
+    }
+    ctx.textAlign = 'center';
+    if (state === 'START') {
+      ctx.font = 'bold 30px "Courier New", monospace';
+      ctx.fillText('小鸭子快跑', W / 2, 90);
+      ctx.font = '16px "Courier New", monospace';
+      if (Math.floor(frameCount / 30) % 2 === 0) ctx.fillText('按 空格 键开始', W / 2, 125);
+    } else if (state === 'GAMEOVER') {
+      ctx.font = 'bold 34px "Courier New", monospace';
+      ctx.fillText('GAME OVER', W / 2, 95);
+      ctx.font = '16px "Courier New", monospace';
+      ctx.fillText('本次得分：' + score, W / 2, 125);
+      if (Math.floor(frameCount / 30) % 2 === 0) ctx.fillText('按 空格 键重新开始', W / 2, 150);
+    }
+    ctx.textAlign = 'left';
+  }
+
+  // ---------- 输入 ----------
+  const downSources = { key: false, drag: false, pad: false, tilt: false };
+  function applyDown() {
+    hero.ducking = state === 'PLAYING' && (downSources.key || downSources.drag || downSources.pad || downSources.tilt) && !hero.jumping;
+  }
+  function setDown(source, on) {
+    downSources[source] = !!on;
+    applyDown();
+  }
+  const JUMP_KEYS = ['Space', 'KeyW', 'KeyA', 'KeyD', 'ArrowUp', 'ArrowLeft', 'ArrowRight'];
+  const DOWN_KEYS = ['KeyS', 'ArrowDown'];
+  const RESTART_KEYS = ['Enter', 'NumpadEnter'];   // 官方 Runner.keycodes.RESTART = 13 (Enter)
+
+  window.addEventListener('keydown', function (e) {
+    const c = e.code;
+    if (JUMP_KEYS.indexOf(c) !== -1 || DOWN_KEYS.indexOf(c) !== -1) e.preventDefault();
+    if (e.repeat) return;
+    if (RESTART_KEYS.indexOf(c) !== -1) { if (state === 'GAMEOVER') handleAction('restart'); return; }
+    if (JUMP_KEYS.indexOf(c) !== -1) handleAction('key');
+    if (DOWN_KEYS.indexOf(c) !== -1 && state === 'PLAYING') {
+      setDown('key', true);
+      if (hero.jumping) setSpeedDrop();   // 官方：跳跃中按下键 -> 加速下落
+    }
+  });
+  window.addEventListener('keyup', function (e) {
+    const c = e.code;
+    if (DOWN_KEYS.indexOf(c) !== -1) { setDown('key', false); hero.speedDrop = false; }
+    if (JUMP_KEYS.indexOf(c) !== -1) endJump();
+  });
+
+  let dragStartY = null, dragJumped = false;
+  canvas.addEventListener('pointerdown', function (e) {
+    e.preventDefault();
+    if (state === 'START' || state === 'GAMEOVER') { handleAction('pointer'); return; }
+    dragStartY = e.clientY; dragJumped = false;
+    try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  canvas.addEventListener('pointermove', function (e) {
+    if (dragStartY === null || state !== 'PLAYING') return;
+    const dy = e.clientY - dragStartY;
+    if (dy < -28 && !dragJumped) { dragJumped = true; startJump(); }
+    setDown('drag', dy > 28);
+  });
+  function endDrag(e) {
+    if (dragStartY === null) return;
+    const dy = (e && typeof e.clientY === 'number') ? e.clientY - dragStartY : 0;
+    setDown('drag', false);
+    if (!dragJumped && state === 'PLAYING' && Math.abs(dy) < 28) startJump();
+    dragStartY = null; dragJumped = false;
+  }
+  canvas.addEventListener('pointerup', endDrag);
+  canvas.addEventListener('pointercancel', endDrag);
+
+  let padJumpPrev = false;
+  function pollGamepad() {
+    if (typeof navigator === 'undefined' || !navigator.getGamepads) return;
+    let gp = null;
+    try {
+      const pads = navigator.getGamepads();
+      for (let i = 0; i < pads.length; i++) { if (pads[i] && pads[i].connected) { gp = pads[i]; break; } }
+    } catch (err) { return; }
+    if (!gp) { padJumpPrev = false; setDown('pad', false); return; }
+    const b = gp.buttons || [];
+    function down(i) { return !!(b[i] && b[i].pressed); }
+    const jump = down(0) || down(12) || down(14);
+    const crouch = down(1) || down(13) || down(15);
+    const restart = down(9);
+    if (restart && state === 'GAMEOVER') { handleAction('restart'); padJumpPrev = jump; return; }
+    if (jump && !padJumpPrev) handleAction('key');
+    padJumpPrev = jump;
+    if (state === 'PLAYING' && crouch && hero.jumping && !hero.speedDrop) setSpeedDrop();
+    setDown('pad', crouch);
+  }
+
+  let tiltEnabled = false, tiltBase = null, tiltJumpArmed = true;
+  function onTilt(e) {
+    if (!tiltEnabled || state !== 'PLAYING' || typeof e.beta !== 'number') return;
+    if (tiltBase === null) tiltBase = e.beta;
+    const delta = e.beta - tiltBase;
+    if (delta < -18) {
+      if (tiltJumpArmed && !hero.jumping) { startJump(); tiltJumpArmed = false; }
+    } else if (delta > -6) {
+      tiltJumpArmed = true;
+    }
+    setDown('tilt', delta > 22);
+  }
+  function enableTilt(btn) {
+    if (!('DeviceOrientationEvent' in window)) {
+      btn.textContent = '此设备不支持体感';
+      return;
+    }
+    function activate() {
+      window.addEventListener('deviceorientation', onTilt, true);
+      tiltEnabled = true; tiltBase = null; tiltJumpArmed = true;
+      btn.textContent = '体感已开启 ✓';
+      btn.classList.add('on');
+    }
+    if (typeof DeviceOrientationEvent.requestPermission === 'function') {
+      DeviceOrientationEvent.requestPermission().then(function (res) {
+        if (res === 'granted') activate();
+        else btn.textContent = '体感权限被拒绝';
+      }).catch(function () { btn.textContent = '体感开启失败'; });
+    } else {
+      activate();
+    }
+    btn.blur();
+  }
+  const tiltBtn = document.getElementById('tiltBtn');
+  if (tiltBtn) tiltBtn.addEventListener('click', function () { enableTilt(this); });
+
+  addCloud();
+  function loop(now) { update(now || performance.now()); draw(); requestAnimationFrame(loop); }
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
